@@ -20,7 +20,8 @@ const schema = z.object({
     .default('false')
     .transform((v) => v === 'true'),
   SEED_ADMIN_EMAIL: z.string().default('admin@orbitcrm.dev'),
-  SEED_ADMIN_PASSWORD: z.string().default('OrbitAdmin@123'),
+  SEED_ADMIN_PASSWORD: z.string().optional(),
+  SEED_DEMO_PASSWORD: z.string().optional(),
   TRUST_PROXY: z.string().default('')
 });
 

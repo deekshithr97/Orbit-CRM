@@ -129,15 +129,15 @@ export function LoginPage() {
               <dl className="mt-2 space-y-1 text-[11px]">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Administrator</dt>
-                  <dd className="font-medium">admin@orbitcrm.dev / OrbitAdmin@123</dd>
+                  <dd className="font-medium">admin@orbitcrm.dev</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Sales manager</dt>
-                  <dd className="font-medium">manager@orbitcrm.dev / OrbitDemo@123</dd>
+                  <dd className="font-medium">manager@orbitcrm.dev</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Sales rep</dt>
-                  <dd className="font-medium">rohan@orbitcrm.dev / OrbitDemo@123</dd>
+                  <dd className="font-medium">rohan@orbitcrm.dev</dd>
                 </div>
               </dl>
             </div>

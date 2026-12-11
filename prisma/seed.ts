@@ -18,6 +18,18 @@ const daysAhead = (days: number) => daysAgo(-days);
 async function main() {
   console.log('Seeding Orbit CRM development data...');
 
+  // Validate seed passwords BEFORE clearing any data.
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const demoPassword = process.env.SEED_DEMO_PASSWORD;
+  const passwordOk = (p: string | undefined): p is string =>
+    !!p && p.length >= 12 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
+  if (!passwordOk(adminPassword) || !passwordOk(demoPassword)) {
+    throw new Error(
+      'SEED_ADMIN_PASSWORD and SEED_DEMO_PASSWORD must be set (min 12 chars with upper, lower, digit and symbol). ' +
+      'Copy .env.example to .env and set strong local values. Refusing to seed with weak or missing passwords.',
+    );
+  }
+
   // Clear in dependency order.
   await prisma.note.deleteMany();
   await prisma.activity.deleteMany();
@@ -29,8 +41,6 @@ async function main() {
   await prisma.session.deleteMany();
   await prisma.user.deleteMany();
 
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'OrbitAdmin@123';
-  const demoPassword = 'OrbitDemo@123';
   const adminHash = await argon2.hash(adminPassword, ARGON_OPTIONS);
   const demoHash = await argon2.hash(demoPassword, ARGON_OPTIONS);
 
@@ -388,7 +398,7 @@ async function main() {
     admin: admin.email,
     manager: manager.email,
   });
-  console.log(`Demo password for non-admin users: ${demoPassword}`);
+  console.log('Demo users share SEED_DEMO_PASSWORD. Keep it local; never commit real values.');
 }
 
 main()

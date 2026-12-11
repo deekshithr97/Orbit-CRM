@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-const ADMIN = { email: 'admin@orbitcrm.dev', password: 'OrbitAdmin@123' };
+const ADMIN = { email: 'admin@orbitcrm.dev', password: process.env.SEED_ADMIN_PASSWORD ?? '' };
 
 async function signIn(page: Page) {
   await page.goto('/login');

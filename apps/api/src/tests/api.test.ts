@@ -28,9 +28,14 @@ async function signIn(agent: TestAgent, email: string, password: string): Promis
   return csrfTokenFrom(response) || csrf;
 }
 
-const admin = { email: 'admin@orbitcrm.dev', password: 'OrbitAdmin@123' };
-const manager = { email: 'manager@orbitcrm.dev', password: 'OrbitDemo@123' };
-const rep = { email: 'rohan@orbitcrm.dev', password: 'OrbitDemo@123' };
+const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+const demoPassword = process.env.SEED_DEMO_PASSWORD;
+if (!adminPassword || !demoPassword) {
+  throw new Error('Set SEED_ADMIN_PASSWORD and SEED_DEMO_PASSWORD in .env (see .env.example) before running API tests.');
+}
+const admin = { email: 'admin@orbitcrm.dev', password: adminPassword };
+const manager = { email: 'manager@orbitcrm.dev', password: demoPassword };
+const rep = { email: 'rohan@orbitcrm.dev', password: demoPassword };
 
 describe('Orbit CRM API', () => {
   let adminAgent: TestAgent;
@@ -89,7 +94,7 @@ describe('Orbit CRM API', () => {
     it('rejects deactivated accounts', async () => {
       const agent = await makeAgent();
       const csrf = csrfTokenFrom(await agent.get('/api/v1/auth/csrf'));
-      const response = await agent.post('/api/v1/auth/login').set('x-csrf-token', csrf).send({ email: 'sana@orbitcrm.dev', password: 'OrbitDemo@123' });
+      const response = await agent.post('/api/v1/auth/login').set('x-csrf-token', csrf).send({ email: 'sana@orbitcrm.dev', password: demoPassword });
       expect(response.status).toBe(403);
     });
 

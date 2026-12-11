@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ADMIN = { email: 'admin@orbitcrm.dev', password: 'OrbitAdmin@123' };
+const ADMIN = { email: 'admin@orbitcrm.dev', password: process.env.SEED_ADMIN_PASSWORD ?? '' };
 
 test.describe('Authentication and access', () => {
   test('protected pages redirect to the login screen', async ({ page }) => {

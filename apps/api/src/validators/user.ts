@@ -4,7 +4,7 @@ import { paginationSchema } from '../utils/query.js';
 export const roleEnum = z.enum(['ADMIN', 'SALES_MANAGER', 'SALES_REP']);
 
 // Min 12 chars with upper, lower, digit and symbol. Seed/test passwords
-// (OrbitAdmin@123, OrbitDemo@123) satisfy this rule.
+// come from SEED_ADMIN_PASSWORD / SEED_DEMO_PASSWORD and must satisfy this rule.
 export const passwordPolicy = z
   .string()
   .min(12, 'Use at least 12 characters')

@@ -1,242 +1,280 @@
 # Orbit CRM
 
-A full-stack customer relationship management platform: contacts, accounts, leads,
-a drag-and-drop sales pipeline, tasks, activity history, reports and role-based
-team management on a PostgreSQL database.
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
 
-- **Frontend** — React 19, Vite 8, TypeScript, Tailwind CSS, shadcn/ui style components, React Router 7, TanStack Query 5, React Hook Form, Zod, Recharts
-- **Backend** — Node.js, Express 4, TypeScript, Zod, Prisma 6, REST API under `/api/v1`
-- **Database** — PostgreSQL 16 with Prisma migrations and seed data
-- **Security** — server-side sessions, HTTP-only cookies, Argon2id hashing, CSRF double-submit tokens, login rate limiting, Helmet, RBAC enforced on the server
-- **Tests** — Vitest + Supertest (API), Vitest + React Testing Library (web), Playwright (end-to-end)
+A modern, full-stack Customer Relationship Management platform built with React, TypeScript, Node.js, Express and PostgreSQL.
+
+Sales teams lose track of customers in spreadsheets and inboxes. Orbit CRM gives a small business one workspace for contacts, companies, leads, deals, tasks, and activity history — with role-based access so each representative sees only their own records.
+
+**For:** small businesses · sales teams · customer relationship managers · sales representatives
+
+[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [API](#api) · [Testing](#testing) · [Security](#security) · [Limitations](#limitations)
 
 ---
 
-## 1. Run it
+## Screenshots
+
+### Dashboard
+
+![Orbit CRM analytics dashboard with revenue trend, pipeline breakdown, and key metrics](docs/screenshots/dashboard.png)
+
+*Live metrics, revenue trend, and pipeline breakdown. Optional dark theme below.*
+
+![Orbit CRM dashboard in dark theme](docs/screenshots/dashboard-dark.png)
+
+### Customer Management
+
+| Contacts | Leads |
+| --- | --- |
+| ![Contacts management page](docs/screenshots/contacts.png) | ![Leads management page](docs/screenshots/leads.png) |
+
+*Contacts with search, filters, and pagination. Leads with sources, values, and one-click conversion.*
+
+### Sales Pipeline
+
+![Kanban sales pipeline with drag-and-drop deal stages](docs/screenshots/pipeline.png)
+
+*Drag-and-drop Kanban across Qualification, Proposal, Negotiation, Won, and Lost.*
+
+### Task Management
+
+![Task management page with priorities and due dates](docs/screenshots/tasks.png)
+
+*Tasks with priorities, statuses, due dates, and links to contacts, leads, and deals.*
+
+### Business Intelligence
+
+![Reports page with sales analytics and charts](docs/screenshots/reports.png)
+
+*Seven scoped reports with CSV export.*
+
+### Team and Administration
+
+| Team | Settings |
+| --- | --- |
+| ![Team and access management page](docs/screenshots/team.png) | ![Application settings page](docs/screenshots/settings.png) |
+
+*Role-based team management and workspace settings.*
+
+---
+
+## Features
+
+1. **Analytics dashboard** — customers, contacts, leads, open opportunities, pipeline value, won revenue, conversion rate, pending tasks, revenue trend, pipeline breakdown, lead acquisition, lead funnel, deal performance, recent activity, upcoming tasks, and date-range filters.
+2. **Contact management** — CRUD, search, status/company/owner filters, sorting, pagination, and profile pages with deals, tasks, activities, and notes.
+3. **Company management** — CRUD with contacts and deals tabs, account activity, notes, and revenue rollup.
+4. **Lead management** — CRUD, sources, estimated values, assignment, notes, follow-up tasks, and transactional conversion to a contact plus an optional deal. Double conversion is rejected.
+5. **Drag-and-drop sales pipeline** — Qualification → Proposal → Negotiation → Won → Lost, optimistic updates, lost-reason capture, and live stage totals.
+6. **Task management** — CRUD, priorities, statuses, due dates, assignees, record links, completion, overdue filter, and stats.
+7. **Activity tracking** — calls, emails, meetings, and notes attached to contacts, companies, leads, and deals, shown on every detail page.
+8. **Sales reports** — sales performance, lead conversion, revenue, deal performance, employee performance, customer growth, and pipeline reports, with CSV export.
+9. **User management** — create, edit, deactivate, and assign roles; per-person performance views.
+10. **Role-based permissions** — administrators and sales managers see the workspace; sales representatives see only records assigned to them. Enforced on the server for every endpoint and linked record.
+11. **Application settings** — profile editing, workspace settings, password change, and light/dark/system theme preferences.
+
+## Technology architecture
+
+**Frontend:** React 19 · Vite 8 · TypeScript · Tailwind CSS · TanStack Query · React Router · Recharts
+
+**Backend:** Node.js 20+ · Express 4 · TypeScript · REST API under `/api/v1` · Zod validation
+
+**Database:** PostgreSQL 16 · Prisma 6 ORM · versioned migrations
+
+**Security:**
+- Argon2id password hashing
+- HTTP-only session cookies with server-side sessions (only token hashes stored)
+- CSRF double-submit tokens that rotate on login
+- Role-based access control (RBAC) enforced server-side
+- Login and API rate limiting · Helmet headers · production refuses insecure cookies
+
+**Testing:** Vitest · Supertest · React Testing Library · Playwright
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request lifecycle, auth flow, RBAC rules, schema, and the lead-conversion transaction.
+
+## Quick start
 
 ### Prerequisites
 
-- Node.js 20.19+ (22 or 26 also work)
-- PostgreSQL 16 running locally (Homebrew, Postgres.app or Docker)
+- Node.js 20.19+ (20, 22, or newer)
+- PostgreSQL 16 — local install (Homebrew, Postgres.app) or Docker
+- npm
 
-### Option A — local PostgreSQL
+### 1. Database
 
-```bash
-createdb orbitcrm
-cp .env.example .env          # then edit DATABASE_URL if needed
-npm install
-npx prisma migrate deploy     # apply migrations
-npm run db:seed               # seed development data
-npm run dev                   # API + web together
-```
-
-### Option B — Docker PostgreSQL
+Option A — Docker (recommended for a clean start):
 
 ```bash
 docker compose up -d
+```
+
+This starts PostgreSQL 16 with user `orbit`, password `orbit`, database `orbitcrm` on port 5432.
+
+Option B — local PostgreSQL:
+
+```bash
+createdb orbitcrm
+```
+
+### 2. Environment
+
+```bash
 cp .env.example .env
-# set DATABASE_URL="postgresql://orbit:orbit@localhost:5432/orbitcrm?schema=public"
+```
+
+Edit `.env` before you seed. Set a real local `DATABASE_URL` and strong seed passwords:
+
+```bash
+DATABASE_URL="postgresql://orbit:orbit@localhost:5432/orbitcrm?schema=public"
+SEED_ADMIN_PASSWORD="PickAStro<ngPass2026>"
+SEED_DEMO_PASSWORD="PickADemoPass2026!"
+```
+
+Seed passwords must be at least 12 characters with an upper-case letter, a lower-case letter, a number, and a symbol. The seed refuses to run with weak or missing values — and it checks **before** it clears any data.
+
+> **Warning:** `npm run db:seed` deletes all existing application data and recreates it from synthetic sample data. It is for local development only. **Never run it against a production database.**
+
+### 3. Install, migrate, seed
+
+```bash
 npm install
 npx prisma migrate deploy
 npm run db:seed
-npm run dev
 ```
 
-Open **http://localhost:5173** and sign in with the development administrator:
+### 4. Run
+
+```bash
+npm run dev          # API on :4000 and web on :5173 together
+# or separately:
+npm run dev:api
+npm run dev:web
+```
+
+Open **http://localhost:5173** and sign in with the accounts you seeded:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Administrator | `admin@orbitcrm.dev` | `OrbitAdmin@123` |
-| Sales manager | `manager@orbitcrm.dev` | `OrbitDemo@123` |
-| Sales representative | `rohan@orbitcrm.dev` | `OrbitDemo@123` |
-| Sales representative | `neha@orbitcrm.dev` | `OrbitDemo@123` |
-| Sales representative | `karan@orbitcrm.dev` | `OrbitDemo@123` |
+| Administrator | `SEED_ADMIN_EMAIL` (default below) | value of `SEED_ADMIN_PASSWORD` in your `.env` |
+| Sales manager | `manager@orbitcrm.dev` | value of `SEED_DEMO_PASSWORD` in your `.env` |
+| Sales representatives | `rohan@orbitcrm.dev`, `neha@orbitcrm.dev`, `karan@orbitcrm.dev` | value of `SEED_DEMO_PASSWORD` in your `.env` |
 
-The administrator password can be changed with `SEED_ADMIN_PASSWORD` in `.env`
-before seeding. Demo passwords exist only for development.
+There are no published default passwords. The ones you set in `.env` are yours alone. In development the login page lists the account emails (never passwords) to help you pick one.
 
-### Commands
+The Vite dev server proxies `/api` to the API, so cookies stay first-party. For a separate origin, set `CORS_ORIGIN` and `VITE_API_URL` in `.env`.
+
+### 5. Production build
+
+```bash
+npm run build
+npm run start -w @orbit/api   # serves the API; serve apps/web/dist with any static host
+```
+
+Behind HTTPS set `COOKIE_SECURE=true`. Set `TRUST_PROXY` only to your real proxy hop count or address list.
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | API on `:4000` and web on `:5173` at the same time |
+| `npm run dev` | API (:4000) + web (:5173) together |
 | `npm run dev:api` / `npm run dev:web` | Run one side only |
-| `npm run build` | Type-check and build both apps |
-| `npm run db:migrate` | Create and apply a migration (development) |
-| `npm run db:deploy` | Apply existing migrations (production) |
-| `npm run db:seed` | Wipe and reseed development data |
-| `npm run db:reset` | Reset the database and reseed |
-| `npm run db:studio` | Open Prisma Studio |
-| `npm test` | API + web test suites |
-| `npm run test:e2e` | Playwright end-to-end workflows |
+| `npm run build` | Build API and web for production |
 | `npm run typecheck` | Type-check API and web |
+| `npm test` | API + web unit/integration suites |
+| `npm run test:api` | API tests only |
+| `npm run test:web` | Web tests only |
+| `npm run test:e2e` | Playwright end-to-end workflows |
+| `npx prisma validate` | Validate the Prisma schema |
+| `npx prisma migrate deploy` | Apply migrations (production-safe) |
+| `npm run db:seed` | **Dev only:** wipe and reseed synthetic data |
+| `npm run db:reset` | **Dev only:** reset database and reseed |
+| `npm run db:studio` | Open Prisma Studio |
 
-The Vite dev server proxies `/api` to `http://127.0.0.1:4000`, so cookies stay
-first-party in development. For a separate origin set `CORS_ORIGIN` and
-`VITE_API_URL`.
+## Testing
 
----
+Verified on the `v1.0.0-rc.1` tree (Node 20+ tooling, local PostgreSQL):
 
-## 2. Modules
+| Suite | Command | Result |
+| --- | --- | --- |
+| API (Vitest + Supertest) | `npm run test:api` | 33 passed |
+| Web (Vitest + React Testing Library) | `npm run test:web` | 6 passed |
+| Browser (Playwright, Chromium) | `npm run test:e2e` | 9 passed |
+| Type check | `npm run typecheck` | pass |
+| Prisma schema | `npx prisma validate` | valid |
+| Production build | `npm run build` | pass |
+| Dependency audit | `npm audit` | 0 vulnerabilities |
 
-| Module | What works |
-| --- | --- |
-| Dashboard | 8 live metrics, revenue trend, lead acquisition, pipeline breakdown, lead funnel, deal performance, recent activity, upcoming tasks, date range |
-| Contacts | CRUD, search, status/company/owner filters, sorting, pagination, profile with deals, tasks, activity and notes |
-| Companies | CRUD, contacts and deals tabs, account activity, notes, revenue rollup |
-| Leads | CRUD, sources, values, assignment, notes, follow-up tasks, transactional conversion to contact + optional deal |
-| Pipeline | Kanban across Qualification → Proposal → Negotiation → Won → Lost, drag and drop, optimistic update, lost reasons, open pipeline / won revenue / win rate / average deal |
-| Tasks | CRUD, priorities, statuses, due dates, links to contacts/leads/deals, completion, overdue filter, stats |
-| Activities | Calls, emails, meetings and notes attached to records, shown on every detail page |
-| Reports | 7 reports with date filters, charts, summary metrics, tables and CSV export |
-| Team | Admin-only account creation and editing, role assignment, deactivation, record counts |
-| Settings | Profile, workspace info, currency (INR default), locale, timezone, password, theme |
+API and browser tests need a migrated, seeded local database and `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD` in `.env` (the test harness loads the root `.env`).
 
-### Roles
+## API
 
-| Capability | Administrator | Sales manager | Sales representative |
-| --- | --- | --- | --- |
-| View all records | Yes | Yes | Only assigned |
-| Create/edit records | Yes | Yes | Own records |
-| Manage pipeline, tasks, activities | Yes | Yes | Own records |
-| View team directory | Yes | Yes | No |
-| Create / edit / deactivate users | Yes | No | No |
-| Change workspace settings | Yes | No | No |
-
-Authorization is enforced by the API for every request — the UI is not trusted.
-
----
-
-## 3. Project structure
-
-```
-orbit-crm/
-  apps/
-    api/
-      src/
-        config/        env loading and validation
-        controllers/   request handlers
-        lib/           Prisma client and shared types
-        middleware/    auth, CSRF, validation, rate limits, errors
-        routes/        /api/v1 route modules
-        services/      business logic and scoped queries
-        tests/         Vitest + Supertest API tests
-        utils/         errors, responses, dates, access rules
-        app.ts         Express app factory
-        index.ts       HTTP server
-    web/
-      src/
-        components/    ui primitives, charts, layout, shared widgets
-        forms/         React Hook Form + Zod dialogs
-        hooks/         auth, theme, options, debounce
-        lib/           API client, formatting, helpers
-        pages/         dashboard, contacts, companies, leads, pipeline,
-                       tasks, activities, reports, team, settings, login
-        services/      typed API clients
-        tests/         React Testing Library tests
-        types/         shared TypeScript types
-  prisma/
-    schema.prisma
-    migrations/
-    seed.ts
-  e2e/                 Playwright specs
-  docker-compose.yml
-  playwright.config.ts
-  .env.example
-```
-
----
-
-## 4. API
-
-Base URL: `http://localhost:4000/api/v1`
-
-All responses use `{ "success": true, "data": ..., "meta": ... }` or
-`{ "success": false, "error": { "code", "message", "details" } }`.
-
-Authentication uses the `orbit_session` HTTP-only cookie. State-changing requests
-must send the `orbit_csrf` cookie value in the `x-csrf-token` header. The browser
-client fetches `GET /auth/csrf` before its first write.
+Base path: `/api/v1`. All resource routes require a session cookie. Writes require the `x-csrf-token` header matching the `orbit_csrf` cookie. Responses use `{ success, data }` / `{ success, error }`.
 
 | Area | Endpoints |
 | --- | --- |
 | Health | `GET /health` |
-| Auth | `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `PATCH /auth/me`, `POST /auth/me/password` |
-| Dashboard | `GET /dashboard?from&to` |
-| Contacts | `GET /contacts`, `GET /contacts/options`, `GET /contacts/:id`, `POST /contacts`, `PATCH /contacts/:id`, `DELETE /contacts/:id` |
-| Companies | `GET /companies`, `GET /companies/options`, `GET /companies/industries`, `GET /companies/:id`, `POST /companies`, `PATCH /companies/:id`, `DELETE /companies/:id` |
-| Leads | `GET /leads`, `GET /leads/options`, `GET /leads/:id`, `POST /leads`, `PATCH /leads/:id`, `DELETE /leads/:id`, `POST /leads/:id/convert` |
-| Deals | `GET /deals`, `GET /deals/options`, `GET /deals/pipeline`, `GET /deals/:id`, `POST /deals`, `PATCH /deals/:id`, `PATCH /deals/:id/stage`, `DELETE /deals/:id` |
-| Tasks | `GET /tasks`, `GET /tasks/stats`, `GET /tasks/:id`, `POST /tasks`, `PATCH /tasks/:id`, `PATCH /tasks/:id/status`, `DELETE /tasks/:id` |
-| Activities | `GET /activities`, `POST /activities`, `PATCH /activities/:id`, `DELETE /activities/:id` |
-| Notes | `POST /notes`, `DELETE /notes/:id` |
-| Reports | `GET /reports/:type`, `GET /reports/:type/export` |
-| Users | `GET /users`, `GET /users/options`, `GET /users/:id`, `GET /users/:id/performance`, `POST /users`, `PATCH /users/:id`, `POST /users/:id/deactivate` |
-| Settings | `GET /settings`, `PATCH /settings`, `PATCH /settings/profile` |
-| Meta | `GET /meta/options` (users, companies, contacts, leads, deals, industries, settings) |
+| Auth | `GET /auth/csrf` · `POST /auth/login` · `POST /auth/logout` · `GET/PATCH /auth/me` · `POST /auth/me/password` |
+| Dashboard | `GET /dashboard` |
+| Contacts | `GET/POST /contacts` · `GET/PATCH/DELETE /contacts/:id` · `GET /contacts/options` |
+| Companies | `GET/POST /companies` · `GET/PATCH/DELETE /companies/:id` · `GET /companies/options` · `GET /companies/industries` |
+| Leads | `GET/POST /leads` · `GET/PATCH/DELETE /leads/:id` · `POST /leads/:id/convert` · `GET /leads/options` |
+| Deals | `GET/POST /deals` · `GET/PATCH/DELETE /deals/:id` · `PATCH /deals/:id/stage` · `GET /deals/pipeline` · `GET /deals/options` |
+| Tasks | `GET/POST /tasks` · `GET/PATCH/DELETE /tasks/:id` · `PATCH /tasks/:id/status` · `GET /tasks/stats` |
+| Activities | `GET/POST /activities` · `PATCH/DELETE /activities/:id` |
+| Reports | `GET /reports/:type` · `GET /reports/:type/export` (CSV) |
+| Users | `GET/POST /users` · `GET/PATCH /users/:id` · `POST /users/:id/deactivate` · `GET /users/:id/performance` · `GET /users/options` |
+| Settings | `GET/PATCH /settings` · `PATCH /settings/profile` |
+| Meta | `GET /meta/options` |
 
-List endpoints accept `page`, `pageSize`, `search`, `sort`, `order` plus resource
-filters (`status`, `source`, `stage`, `priority`, `ownerId`, `assigneeId`,
-`overdue`, `from`, `to`).
+Report types: `sales-performance`, `lead-conversion`, `revenue`, `deal-performance`, `employee-performance`, `customer-growth`, `pipeline`.
 
-Report types: `sales-performance`, `lead-conversion`, `revenue`,
-`deal-performance`, `employee-performance`, `customer-growth`, `pipeline`.
-
----
-
-## 5. Database
-
-Prisma models: `User`, `Session`, `Company`, `Contact`, `Lead`, `Deal`, `Task`,
-`Activity`, `Note`, `AppSetting`.
-
-- Primary keys are CUIDs; foreign keys use `SetNull` for business links and
-  `Cascade` for dependent records (sessions, notes, activities).
-- `Contact.email` and `User.email` are unique.
-- Indexes cover foreign keys, statuses, stages, due dates and timestamps.
-- Lead conversion runs inside `prisma.$transaction` so a contact and deal are
-  created atomically, and a lead can never be converted twice.
-- Won/lost transitions set `closedAt`; only `WON` deals count as realised revenue.
-
-Seed data: 1 administrator, 1 manager, 3 representatives, 1 deactivated account,
-8 companies, 16 contacts (one converted from a lead), 15 leads, 13 deals,
-15 tasks, 21 activities and 6 notes.
-
----
-
-## 6. Tests
+Example — sign in, then list your scoped contacts:
 
 ```bash
-npm test              # 25 API tests + 6 web tests
-npm run test:e2e      # Playwright: auth, contact creation, lead conversion,
-                      # pipeline drag and drop, task completion, CSV export
+# 1) get a CSRF cookie, then log in (cookies stored by curl)
+curl -c cookies.txt http://localhost:4000/api/v1/auth/csrf
+CSRF=$(grep orbit_csrf cookies.txt | awk '{print $7}')
+curl -b cookies.txt -c cookies.txt -H "x-csrf-token: $CSRF" -H "Content-Type: application/json" \
+  -d '{"email":"admin@orbitcrm.dev","password":"<your SEED_ADMIN_PASSWORD>"}' \
+  http://localhost:4000/api/v1/auth/login
+
+# 2) list contacts (representatives only see their own records)
+curl -b cookies.txt "http://localhost:4000/api/v1/contacts?page=1&pageSize=10&search=rao"
 ```
 
-API tests use the same PostgreSQL database and clean up the records they create.
-Run `npm run db:seed` beforehand if the seed data is missing.
+## Security
 
----
+See [docs/ARCHITECTURE.md — Authentication and Authorization](docs/ARCHITECTURE.md#authentication-flow). In short: Argon2id hashing, server-side sessions with hashed tokens, HTTP-only cookies, rotating CSRF tokens, login rate limiting, Helmet, server-enforced RBAC with per-record linked checks, and a production check that refuses insecure cookies. Dependency audit for this release: 0 vulnerabilities.
 
-## 7. Security notes
+Rules for contributors:
 
-- Passwords hashed with Argon2id (19 MiB, 2 iterations, parallelism 1).
-- Sessions are random 32-byte tokens; only a SHA-256 hash is stored, expiration
-  after `SESSION_TTL_HOURS` (24 by default), invalid sessions are deleted.
-- Cookies: `httpOnly`, `sameSite=lax`, `secure` controlled by `COOKIE_SECURE`.
-- CSRF: double-submit cookie checked on every `POST`, `PATCH`, `DELETE`.
-- Login is rate limited to 10 failed attempts per 15 minutes per IP.
-- Helmet security headers, CORS allow-list, Zod validation on every write,
-  centralized error handling that never returns password hashes or secrets.
-- `.env` is git-ignored; `.env.example` documents every variable.
+- Never commit `.env` or any real credential. `.env.example` holds placeholders only.
+- Never run `npm run db:seed` or `npm run db:reset` outside local development.
+- In production set `COOKIE_SECURE=true` behind HTTPS and set `TRUST_PROXY` only to the real proxy hops.
 
-For production, set `NODE_ENV=production`, a strong database password, HTTPS with
-`COOKIE_SECURE=true`, and serve the built web app behind a reverse proxy that
-forwards `/api` to the API service.
+## Limitations
 
----
+- Single-organization deployment (no multi-tenancy).
+- No built-in email notifications.
+- No external calendar integration.
+- No PDF report export (CSV only).
+- No avatar uploads (initials avatars only).
+- Rate limiting is in-memory per API process; multi-instance deployments need a shared store.
+- This is a release candidate (`v1.0.0-rc.1`), not a stable production release.
 
-## 8. Known limitations
+## Developer documentation
 
-- Single organisation per deployment (no multi-tenant isolation).
-- Email notifications and external calendar sync are not implemented.
-- CSV export covers the report currently selected; PDF export is not included.
-- Avatar uploads are not implemented (initials are generated instead).
+- [Architecture](docs/ARCHITECTURE.md) — request lifecycle, auth, RBAC, schema, conversion transaction, API map
+- [Database schema](prisma/schema.prisma)
+- [Changelog](CHANGELOG.md)
+- [Testing](#testing) — suites and verified results
+
+## License
+
+Sample data is synthetic; no real customer data ships with this project. No license file is included in this release candidate yet.

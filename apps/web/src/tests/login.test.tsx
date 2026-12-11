@@ -43,9 +43,9 @@ describe('LoginPage', () => {
     );
 
     await user.type(screen.getByLabelText(/work email/i), 'admin@orbitcrm.dev');
-    await user.type(screen.getByLabelText(/password/i), 'OrbitAdmin@123');
+    await user.type(screen.getByLabelText(/password/i), 'LocalTestPass@123');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
-    expect(loginMock).toHaveBeenCalledWith('admin@orbitcrm.dev', 'OrbitAdmin@123');
+    expect(loginMock).toHaveBeenCalledWith('admin@orbitcrm.dev', 'LocalTestPass@123');
   });
 });
