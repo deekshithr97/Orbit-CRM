@@ -1,0 +1,45 @@
+1
+00:00:01,000 --> 00:00:06,180
+Orbit CRM. One workspace for customers,
+opportunities, and relationships.
+
+2
+00:00:06,450 --> 00:00:13,680
+Start with the analytics dashboard: revenue over time,
+pipeline value, won revenue, conversion rate,
+and today's work.
+
+3
+00:00:13,950 --> 00:00:19,520
+Keep every customer and company in one place,
+with status, company, owner, and full history.
+
+4
+00:00:19,800 --> 00:00:25,690
+Track leads from first touch to qualified opportunity,
+then convert a lead into a contact and a deal.
+
+5
+00:00:26,000 --> 00:00:32,660
+Move deals through drag-and-drop stages from qualification
+to won, with totals updating from the database.
+
+6
+00:00:33,000 --> 00:00:38,990
+Stay on what matters with tasks and activities:
+priorities, due dates, assignees, and record links.
+
+7
+00:00:39,300 --> 00:00:45,810
+Turn activity into seven scoped reports, with CSV export,
+from sales performance to pipeline.
+
+8
+00:00:46,200 --> 00:00:52,450
+Manage the team with role-based access: leaders see the workspace,
+representatives see their own records.
+
+9
+00:00:52,700 --> 00:00:59,970
+Orbit CRM. Manage customers. Track opportunities.
+Grow relationships. Explore the code on GitHub.

@@ -15,7 +15,7 @@ Sales teams lose track of customers in spreadsheets and inboxes. Orbit CRM gives
 
 **For:** small businesses · sales teams · customer relationship managers · sales representatives
 
-[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [API](#api) · [Testing](#testing) · [Security](#security) · [Limitations](#limitations)
+[Features](#features) · [Product Demo](#product-demo) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [API](#api) · [Testing](#testing) · [Security](#security) · [Limitations](#limitations)
 
 ---
 
@@ -62,6 +62,18 @@ Sales teams lose track of customers in spreadsheets and inboxes. Orbit CRM gives
 | ![Team and access management page](docs/screenshots/team.png) | ![Application settings page](docs/screenshots/settings.png) |
 
 *Role-based team management and workspace settings.*
+
+---
+
+## Product Demo
+
+[![Orbit CRM product demo — watch the 60-second 1080p video](docs/media/orbit-crm-product-demo-poster.png)](https://github.com/deekshithr97/Orbit-CRM/releases/tag/v1.0.0-rc.2)
+
+*Orbit CRM — Manage Customers. Track Opportunities. Grow Relationships.* A **60-second product demo in 1080p (1920×1080)**, built with OpenMotion from the real application screenshots above. Click the preview to open the [v1.0.0-rc.2 release](https://github.com/deekshithr97/Orbit-CRM/releases/tag/v1.0.0-rc.2), where you can watch or download the MP4 and the editable OpenMotion project.
+
+- **Video:** `orbit-crm-product-demo.mp4` — 60 seconds, 1920×1080, H.264 + AAC (release asset, not stored in Git history because of its size)
+- **Captions:** [`docs/media/orbit-crm-product-demo.srt`](docs/media/orbit-crm-product-demo.srt)
+- **SHA-256 (MP4):** `c487016c4471d7df94836448c39f02c43904d06c4475bf45e5a76dcd334fbfea`
 
 ---
 

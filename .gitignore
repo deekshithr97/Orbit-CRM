@@ -22,3 +22,8 @@ playwright-report/
 *.sqlite
 *.sqlite3
 backups/
+# Product demo binaries (published as GitHub Release assets, not Git history)
+docs/media/*.mp4
+docs/media/*.zip
+docs/media/orbit-crm-project/
+capture-tmp.mjs
