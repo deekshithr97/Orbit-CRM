@@ -128,15 +128,24 @@ createdb orbitcrm
 cp .env.example .env
 ```
 
-Edit `.env` before you seed. Set a real local `DATABASE_URL` and strong seed passwords:
+Then edit `.env` before you seed. Set a real local `DATABASE_URL` and your own seed passwords. The values below are placeholders — replace them with your own local values and never commit a real `.env` file:
 
 ```bash
-DATABASE_URL="postgresql://orbit:orbit@localhost:5432/orbitcrm?schema=public"
-SEED_ADMIN_PASSWORD="PickAStro<ngPass2026>"
-SEED_DEMO_PASSWORD="PickADemoPass2026!"
+DATABASE_URL="postgresql://orbit:<local-db-password>@localhost:5432/orbitcrm?schema=public"
+SEED_ADMIN_EMAIL="admin@orbitcrm.dev"
+SEED_ADMIN_PASSWORD="<your-strong-admin-password>"
+SEED_DEMO_PASSWORD="<your-strong-demo-password>"
 ```
 
-Seed passwords must be at least 12 characters with an upper-case letter, a lower-case letter, a number, and a symbol. The seed refuses to run with weak or missing values — and it checks **before** it clears any data.
+Both seed passwords (`SEED_ADMIN_PASSWORD` for the administrator and `SEED_DEMO_PASSWORD` for the manager and sales representatives) must meet the seed's strength requirements:
+
+- at least 12 characters
+- one upper-case letter
+- one lower-case letter
+- one number
+- one symbol
+
+The seed checks both passwords **before** it clears any data. If either password is missing or weak, seeding stops with an error and no data is deleted.
 
 > **Warning:** `npm run db:seed` deletes all existing application data and recreates it from synthetic sample data. It is for local development only. **Never run it against a production database.**
 
@@ -161,7 +170,7 @@ Open **http://localhost:5173** and sign in with the accounts you seeded:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Administrator | `SEED_ADMIN_EMAIL` (default below) | value of `SEED_ADMIN_PASSWORD` in your `.env` |
+| Administrator | value of `SEED_ADMIN_EMAIL` in your `.env` (example default: `admin@orbitcrm.dev`) | value of `SEED_ADMIN_PASSWORD` in your `.env` |
 | Sales manager | `manager@orbitcrm.dev` | value of `SEED_DEMO_PASSWORD` in your `.env` |
 | Sales representatives | `rohan@orbitcrm.dev`, `neha@orbitcrm.dev`, `karan@orbitcrm.dev` | value of `SEED_DEMO_PASSWORD` in your `.env` |
 
@@ -198,7 +207,7 @@ Behind HTTPS set `COOKIE_SECURE=true`. Set `TRUST_PROXY` only to your real proxy
 
 ## Testing
 
-Verified on the `v1.0.0-rc.1` tree (Node 20+ tooling, local PostgreSQL):
+Verified on the current `main` tree for `v1.0.0-rc.1` (Node 20+ tooling, local PostgreSQL). Re-run these commands locally to confirm the same results:
 
 | Suite | Command | Result |
 | --- | --- | --- |
