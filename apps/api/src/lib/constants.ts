@@ -1,0 +1,3 @@
+export const DEAL_STAGES = ['QUALIFICATION', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as const;
+export const OPEN_STAGES = ['QUALIFICATION', 'PROPOSAL', 'NEGOTIATION'] as const;
+export const LEAD_STATUSES = ['NEW', 'CONTACTED', 'QUALIFIED', 'UNQUALIFIED'] as const;

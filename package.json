@@ -1,0 +1,50 @@
+{
+  "name": "orbit-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbit CRM — full-stack customer relationship management platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @orbit/api\" \"npm run dev -w @orbit/web\"",
+    "dev:api": "npm run dev -w @orbit/api",
+    "dev:web": "npm run dev -w @orbit/web",
+    "build": "npm run build -w @orbit/api && npm run build -w @orbit/web",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "db:studio": "prisma studio",
+    "test": "npm run test -w @orbit/api && npm run test -w @orbit/web",
+    "test:api": "npm run test -w @orbit/api",
+    "test:web": "npm run test -w @orbit/web",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run typecheck -w @orbit/api && npm run typecheck -w @orbit/web"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "concurrently": "^9.2.5",
+    "prisma": "6.19.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "17.2.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.6"
+    }
+  }
+}

@@ -1,0 +1,310 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES_MANAGER
+  SALES_REP
+}
+
+enum ContactStatus {
+  ACTIVE
+  PROSPECT
+  INACTIVE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  UNQUALIFIED
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  COLD_CALL
+  EMAIL_CAMPAIGN
+  SOCIAL
+  EVENT
+  PARTNER
+  OTHER
+}
+
+enum DealStage {
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  NOTE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(SALES_REP)
+  isActive     Boolean  @default(true)
+  jobTitle     String?
+  phone        String?
+  theme        String   @default("system")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions   Session[]
+  contacts   Contact[]  @relation("ContactOwner")
+  companies  Company[]  @relation("CompanyOwner")
+  leads      Lead[]     @relation("LeadOwner")
+  deals      Deal[]     @relation("DealOwner")
+  tasks      Task[]     @relation("TaskAssignee")
+  activities Activity[] @relation("ActivityUser")
+  notes      Note[]     @relation("NoteAuthor")
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  userAgent String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Company {
+  id            String   @id @default(cuid())
+  name          String
+  industry      String?
+  website       String?
+  phone         String?
+  address       String?
+  employeeCount Int?
+  annualRevenue Decimal? @db.Decimal(14, 2)
+  description   String?
+  ownerId       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  owner      User?      @relation("CompanyOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  contacts   Contact[]
+  deals      Deal[]
+  activities Activity[]
+  notes      Note[]
+
+  @@index([name])
+  @@index([industry])
+  @@index([ownerId])
+}
+
+model Contact {
+  id         String        @id @default(cuid())
+  firstName  String
+  lastName   String
+  email      String        @unique
+  phone      String?
+  jobTitle   String?
+  location   String?
+  status     ContactStatus @default(PROSPECT)
+  companyId  String?
+  ownerId    String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  company    Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  owner      User?      @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  deals      Deal[]
+  tasks      Task[]
+  activities Activity[]
+  notes      Note[]
+  leads      Lead[]
+
+  @@index([lastName, firstName])
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([status])
+}
+
+model Lead {
+  id                String     @id @default(cuid())
+  firstName         String
+  lastName          String
+  email             String
+  phone             String?
+  companyName       String?
+  jobTitle          String?
+  source            LeadSource @default(OTHER)
+  status            LeadStatus @default(NEW)
+  value             Decimal    @default(0) @db.Decimal(14, 2)
+  description       String?
+  ownerId           String?
+  convertedContactId String?   @unique
+  convertedDealId    String?   @unique
+  convertedAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  owner            User?     @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  convertedContact Contact?  @relation(fields: [convertedContactId], references: [id], onDelete: SetNull)
+  convertedDeal    Deal?     @relation(fields: [convertedDealId], references: [id], onDelete: SetNull)
+  tasks            Task[]
+  activities       Activity[]
+  notes            Note[]
+
+  @@index([status])
+  @@index([source])
+  @@index([ownerId])
+  @@index([createdAt])
+}
+
+model Deal {
+  id                String    @id @default(cuid())
+  title             String
+  value             Decimal   @default(0) @db.Decimal(14, 2)
+  stage             DealStage @default(QUALIFICATION)
+  expectedCloseDate DateTime?
+  closedAt          DateTime?
+  lostReason        String?
+  contactId         String?
+  companyId         String?
+  ownerId           String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  contact    Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  company    Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  owner      User?    @relation("DealOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  tasks      Task[]
+  activities Activity[]
+  notes      Note[]
+  lead       Lead?
+
+  @@index([stage])
+  @@index([ownerId])
+  @@index([companyId])
+  @@index([contactId])
+  @@index([closedAt])
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(TODO)
+  dueDate     DateTime?
+  completedAt DateTime?
+  assigneeId  String
+  contactId   String?
+  leadId      String?
+  dealId      String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  assignee User?    @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+  contact  Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  lead     Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  deal     Deal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+
+  @@index([assigneeId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([priority])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  subject     String
+  description String?
+  occurredAt  DateTime     @default(now())
+  userId      String
+  contactId   String?
+  companyId   String?
+  leadId      String?
+  dealId      String?
+  createdAt   DateTime     @default(now())
+
+  user    User     @relation("ActivityUser", fields: [userId], references: [id], onDelete: Cascade)
+  contact Contact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lead    Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  deal    Deal?    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([occurredAt])
+  @@index([type])
+  @@index([userId])
+  @@index([contactId])
+  @@index([dealId])
+  @@index([leadId])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  body      String
+  authorId  String
+  contactId String?
+  companyId String?
+  leadId    String?
+  dealId    String?
+  createdAt DateTime @default(now())
+
+  author  User     @relation("NoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  contact Contact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  lead    Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  deal    Deal?    @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([companyId])
+  @@index([leadId])
+  @@index([dealId])
+}
+
+model AppSetting {
+  id            String   @id @default("singleton")
+  companyName   String   @default("Orbit CRM")
+  companyEmail  String?
+  companyPhone  String?
+  companyAddress String?
+  website       String?
+  currency      String   @default("INR")
+  locale        String   @default("en-IN")
+  timezone      String   @default("Asia/Kolkata")
+  dateFormat    String   @default("dd MMM yyyy")
+  updatedAt     DateTime @updatedAt
+}

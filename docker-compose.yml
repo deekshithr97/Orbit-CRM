@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: orbitcrm-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orbit
+      POSTGRES_PASSWORD: orbit
+      POSTGRES_DB: orbitcrm
+    ports:
+      - "5432:5432"
+    volumes:
+      - orbitcrm-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbit -d orbitcrm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  orbitcrm-data:
